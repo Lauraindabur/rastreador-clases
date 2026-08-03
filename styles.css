@@ -6,26 +6,26 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --primary: #3b9eff;
-  --primary-dark: #1a7fe0;
-  --primary-light: #e8f4ff;
-  --accent: #34c77a;
-  --accent-dark: #22a562;
-  --accent-light: #e6f9ef;
-  --warning: #ff6b6b;
-  --warning-light: #fff0f0;
-  --bg: #f0f7ff;
-  --bg-alt: #e8f3ff;
+  --primary: #a4d49c;
+  --primary-dark: #7cb873;
+  --primary-light: #eef7ec;
+  --accent: #87c77d;
+  --accent-dark: #5e9c54;
+  --accent-light: #eef9ec;
+  --warning: #ff7676;
+  --warning-light: #fff2f2;
+  --bg: #fdfdf2;
+  --bg-alt: #fffde2;
   --surface: #ffffff;
-  --surface-2: #f5faff;
-  --border: #c8dff7;
-  --border-light: #ddeeff;
-  --text: #1a2e4a;
-  --text-secondary: #4a6a8a;
-  --text-muted: #8aabca;
-  --shadow-sm: 0 2px 8px rgba(59, 158, 255, 0.10);
-  --shadow-md: 0 4px 20px rgba(59, 158, 255, 0.15);
-  --shadow-lg: 0 8px 40px rgba(59, 158, 255, 0.20);
+  --surface-2: #fcfdf7;
+  --border: #d2ebd0;
+  --border-light: #eef7ec;
+  --text: #2a3d27;
+  --text-secondary: #51694d;
+  --text-muted: #859c81;
+  --shadow-sm: 0 2px 8px rgba(100, 140, 95, 0.08);
+  --shadow-md: 0 4px 20px rgba(100, 140, 95, 0.12);
+  --shadow-lg: 0 8px 40px rgba(100, 140, 95, 0.16);
   --radius: 16px;
   --radius-sm: 10px;
   --radius-lg: 24px;
@@ -48,20 +48,17 @@ body {
   color: var(--text);
   min-height: 100vh;
   line-height: 1.6;
-  background-image:
-    radial-gradient(ellipse at 10% 0%, rgba(59,158,255,0.12) 0%, transparent 60%),
-    radial-gradient(ellipse at 90% 100%, rgba(52,199,122,0.10) 0%, transparent 60%);
 }
 
 /* ====== HEADER ====== */
 .app-header {
-  background: linear-gradient(135deg, #3b9eff 0%, #34c77a 100%);
-  color: white;
+  background: var(--primary);
+  color: var(--text);
   padding: 28px 24px 32px;
   text-align: center;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 24px rgba(59, 158, 255, 0.30);
+  box-shadow: 0 4px 24px rgba(100, 140, 95, 0.15);
 }
 
 .app-header::before {
@@ -255,7 +252,7 @@ body {
 .class-btn .class-num {
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--primary);
+  color: #4b8543;
   line-height: 1;
 }
 
