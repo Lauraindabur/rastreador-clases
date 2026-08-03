@@ -1,14 +1,17 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rastreador de Clases</title>
-  <meta name="description" content="Registra y lleva el historial de tus clases por mes. Marca cada clase como hecha o cancelada con su razón." />
+  <meta name="description"
+    content="Registra y lleva el historial de tus clases por mes. Marca cada clase como hecha o cancelada con su razón." />
   <link rel="stylesheet" href="styles.css" />
   <!-- Supabase JS via CDN -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
+
 <body>
 
   <!-- HEADER -->
@@ -42,7 +45,7 @@
         </div>
         <div class="stat-box stat-done">
           <div class="stat-number" id="stat-done">0</div>
-          <div class="stat-label">Hechas ✅</div>
+          <div class="stat-label">Hechas EN EL MES ✅</div>
         </div>
         <div class="stat-box stat-cancelled">
           <div class="stat-number" id="stat-cancelled">0</div>
@@ -77,6 +80,23 @@
       </div>
     </section>
 
+    <!-- OBSERVACIONES / PENDIENTES -->
+    <section class="card" aria-label="Observaciones y notas">
+      <div class="card-title">
+        <div class="icon icon-green">📝</div>
+        Observaciones / Pendientes
+      </div>
+      <div class="todo-container">
+        <div class="todo-form">
+          <input type="text" id="todo-input" placeholder="Añadir una observación o tarea..." maxlength="300" />
+          <button class="btn btn-primary" id="todo-add-btn">Añadir</button>
+        </div>
+        <ul class="todo-list" id="todo-list">
+          <li class="todo-empty">Cargando observaciones...</li>
+        </ul>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL: Registrar clase -->
@@ -100,11 +120,7 @@
       <!-- Razón (solo si cancelada) -->
       <div class="reason-field" id="reason-field">
         <label for="reason-text">Razón de cancelación</label>
-        <textarea
-          id="reason-text"
-          placeholder="Escribe aquí la razón (opcional)..."
-          maxlength="300"
-        ></textarea>
+        <textarea id="reason-text" placeholder="Escribe aquí la razón (opcional)..." maxlength="300"></textarea>
       </div>
 
       <!-- Fecha -->
@@ -126,4 +142,5 @@
 
   <script src="app.js"></script>
 </body>
+
 </html>

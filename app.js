@@ -19,8 +19,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   initSupabase();
   renderClassButtons();
   setupModal();
+  setupTodo();
   await loadCurrentMonth();
   await loadHistory();
+  await loadTodos();
 });
 
 function checkConfig() {
@@ -196,23 +198,53 @@ async function loadCurrentMonth() {
   const label = formatMonthLabel(monthYear);
   document.getElementById('current-month-label').textContent = label;
 
+  // Limpiar colores anteriores de los botones
+  for (let i = 1; i <= 12; i++) {
+    const btn = document.getElementById(`class-btn-${i}`);
+    if (btn) {
+      btn.classList.remove('status-done', 'status-cancelled');
+    }
+  }
+
   if (!db) {
     updateMonthStats(0, 0, 0);
     return;
   }
 
   try {
-    const { data, error } = await db
+    // 1. Obtener estadísticas del mes actual
+    const { data: monthData, error: monthError } = await db
       .from('class_sessions')
       .select('status')
       .eq('month_year', monthYear);
 
-    if (error) throw error;
+    if (monthError) throw monthError;
 
-    const total = data.length;
-    const done = data.filter(s => s.status === 'hecha').length;
-    const cancelled = data.filter(s => s.status === 'cancelada').length;
+    const total = monthData.length;
+    const done = monthData.filter(s => s.status === 'hecha').length;
+    const cancelled = monthData.filter(s => s.status === 'cancelada').length;
     updateMonthStats(total, done, cancelled);
+
+    // 2. Obtener el último estado de cada clase a lo largo del tiempo (todos los meses)
+    const { data: allData, error: allError } = await db
+      .from('class_sessions')
+      .select('class_number, status, session_date')
+      .order('session_date', { ascending: true });
+
+    if (allError) throw allError;
+
+    // Pintar los botones según su último estado registrado en la historia
+    allData.forEach(session => {
+      const btn = document.getElementById(`class-btn-${session.class_number}`);
+      if (btn) {
+        btn.classList.remove('status-done', 'status-cancelled');
+        if (session.status === 'hecha') {
+          btn.classList.add('status-done');
+        } else if (session.status === 'cancelada') {
+          btn.classList.add('status-cancelled');
+        }
+      }
+    });
 
   } catch (err) {
     console.error(err);
@@ -347,3 +379,132 @@ function showToast(msg, isError = false) {
   setTimeout(() => toast.classList.add('show'), 10);
   setTimeout(() => toast.classList.remove('show'), 3500);
 }
+
+// ------- Observaciones / Todo List -------
+function setupTodo() {
+  const addBtn = document.getElementById('todo-add-btn');
+  const input = document.getElementById('todo-input');
+
+  addBtn.addEventListener('click', addTodo);
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      addTodo();
+    }
+  });
+}
+
+async function loadTodos() {
+  const container = document.getElementById('todo-list');
+  if (!db) {
+    container.innerHTML = '<li class="todo-empty">Configura Supabase para usar observaciones.</li>';
+    return;
+  }
+
+  try {
+    const { data, error } = await db
+      .from('observations')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      container.innerHTML = '<li class="todo-empty">No hay observaciones registradas.</li>';
+      return;
+    }
+
+    container.innerHTML = data.map(item => `
+      <li class="todo-item" id="todo-item-${item.id}">
+        <div class="todo-item-left">
+          <input 
+            type="checkbox" 
+            class="todo-checkbox" 
+            ${item.is_completed ? 'checked' : ''} 
+            onclick="toggleTodo('${item.id}', ${item.is_completed})"
+            aria-label="Marcar como completado"
+          />
+          <span class="todo-text">${item.content}</span>
+        </div>
+        <button class="todo-delete-btn" onclick="deleteTodo('${item.id}')" aria-label="Eliminar observación">
+          🗑️
+        </button>
+      </li>
+    `).join('');
+
+  } catch (err) {
+    console.error(err);
+    container.innerHTML = '<li class="todo-empty">Error al cargar observaciones.</li>';
+  }
+}
+
+async function addTodo() {
+  const input = document.getElementById('todo-input');
+  const content = input.value.trim();
+  if (!content) return;
+
+  if (!db) {
+    showToast('⚠️ Configura Supabase primero.', true);
+    return;
+  }
+
+  const addBtn = document.getElementById('todo-add-btn');
+  addBtn.disabled = true;
+
+  try {
+    const { error } = await db
+      .from('observations')
+      .insert([{ content, is_completed: false }]);
+
+    if (error) throw error;
+
+    input.value = '';
+    showToast('✅ Observación añadida');
+    await loadTodos();
+
+  } catch (err) {
+    console.error(err);
+    showToast('Error al añadir observación.', true);
+  } finally {
+    addBtn.disabled = false;
+  }
+}
+
+async function toggleTodo(id, currentStatus) {
+  if (!db) return;
+
+  try {
+    const { error } = await db
+      .from('observations')
+      .update({ is_completed: !currentStatus })
+      .eq('id', id);
+
+    if (error) throw error;
+
+    await loadTodos();
+  } catch (err) {
+    console.error(err);
+    showToast('Error al actualizar estado.', true);
+  }
+}
+
+async function deleteTodo(id) {
+  if (!db) return;
+  
+  if (!confirm('¿Seguro que quieres eliminar esta observación?')) return;
+
+  try {
+    const { error } = await db
+      .from('observations')
+      .delete()
+      .eq('id', id);
+
+    if (error) throw error;
+
+    showToast('🗑️ Observación eliminada');
+    await loadTodos();
+  } catch (err) {
+    console.error(err);
+    showToast('Error al eliminar.', true);
+  }
+}
+

@@ -264,6 +264,47 @@ body {
   letter-spacing: 0.5px;
 }
 
+/* Estados de las clases en el mes actual */
+.class-btn.status-done {
+  background: #d5f2cf;
+  border-color: #6ebb62;
+  box-shadow: 0 2px 6px rgba(110, 187, 98, 0.15);
+}
+
+.class-btn.status-done .class-num {
+  color: #245c1c;
+}
+
+.class-btn.status-done .class-label {
+  color: #3b7433;
+}
+
+.class-btn.status-done:hover {
+  background: #c3eabc;
+  border-color: #559e4b;
+}
+
+.class-btn.status-cancelled {
+  background: #ffd1d1;
+  border-color: #ff7878;
+  box-shadow: 0 2px 6px rgba(255, 120, 120, 0.15);
+}
+
+.class-btn.status-cancelled .class-num {
+  color: #c71e1e;
+}
+
+.class-btn.status-cancelled .class-label {
+  color: #9e1b1b;
+}
+
+.class-btn.status-cancelled:hover {
+  background: #ffb8b8;
+  border-color: #e65353;
+}
+
+
+
 /* ====== MODAL ====== */
 .modal-overlay {
   position: fixed;
@@ -995,4 +1036,134 @@ body {
     font-size: 1.4rem;
   }
 }
+
+/* ====== TODO / OBSERVACIONES ====== */
+.todo-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.todo-form {
+  display: flex;
+  gap: 10px;
+}
+
+.todo-form input {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--surface-2);
+  outline: none;
+  transition: all var(--transition);
+}
+
+.todo-form input:focus {
+  border-color: var(--primary);
+  background: white;
+}
+
+.todo-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  gap: 12px;
+  transition: all var(--transition);
+}
+
+.todo-item:hover {
+  border-color: var(--border);
+}
+
+.todo-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+/* Custom Checkbox */
+.todo-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition);
+  background: white;
+  flex-shrink: 0;
+}
+
+.todo-checkbox:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.todo-checkbox:checked::after {
+  content: "✓";
+  color: white;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.todo-text {
+  font-size: 0.9rem;
+  color: var(--text);
+  word-break: break-word;
+  transition: all var(--transition);
+}
+
+.todo-checkbox:checked + .todo-text {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Delete Button */
+.todo-delete-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: all var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.todo-delete-btn:hover {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+
+.todo-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 
