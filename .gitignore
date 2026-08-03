@@ -1,0 +1,18 @@
+# System Files
+.DS_Store
+Thumbs.db
+*.local
+
+# Text editors/IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# Local Setup Files (not to be uploaded to GitHub)
+supabase-setup.sql
+SETUP.md
+
