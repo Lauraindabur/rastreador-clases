@@ -36,16 +36,16 @@
     <section class="card" aria-label="Resumen del mes actual">
       <div class="card-title">
         <div class="icon icon-blue">📊</div>
-        Mes actual
+        <span id="stats-month-label">Mes actual</span>
       </div>
       <div class="month-stats">
         <div class="stat-box stat-total">
           <div class="stat-number" id="stat-total">0</div>
-          <div class="stat-label">Total registradas</div>
+          <div class="stat-label">Total</div>
         </div>
         <div class="stat-box stat-done">
           <div class="stat-number" id="stat-done">0</div>
-          <div class="stat-label">Hechas EN EL MES ✅</div>
+          <div class="stat-label">Hechas ✅</div>
         </div>
         <div class="stat-box stat-cancelled">
           <div class="stat-number" id="stat-cancelled">0</div>
@@ -55,14 +55,44 @@
       <p class="current-month-label" id="current-month-label">Cargando...</p>
     </section>
 
-    <!-- SELECCIONAR CLASE -->
-    <section class="card" aria-label="Seleccionar clase">
+    <!-- SELECCIONAR CLASE (tabs: mes actual / mes siguiente) -->
+    <section class="card" aria-label="Registrar clase">
       <div class="card-title">
         <div class="icon icon-blue">🎯</div>
         Registrar clase
       </div>
-      <div class="classes-grid" id="classes-grid">
-        <!-- Se renderiza desde JS -->
+
+      <!-- Tabs -->
+      <div class="month-tabs" role="tablist">
+        <button class="month-tab active" id="tab-current" role="tab" aria-selected="true" onclick="switchTab('current')">
+          <span class="tab-dot dot-current"></span>
+          <span id="tab-label-current">Este mes</span>
+        </button>
+        <button class="month-tab" id="tab-next" role="tab" aria-selected="false" onclick="switchTab('next')">
+          <span class="tab-dot dot-next"></span>
+          <span id="tab-label-next">Mes siguiente</span>
+        </button>
+      </div>
+
+      <!-- Slider wrapper -->
+      <div class="tabs-slider-wrapper">
+        <div class="tabs-slider" id="tabs-slider">
+
+          <!-- Panel: Mes actual -->
+          <div class="tab-panel" id="panel-current" role="tabpanel">
+            <div class="classes-grid" id="classes-grid-current">
+              <!-- Renderizado desde JS -->
+            </div>
+          </div>
+
+          <!-- Panel: Mes siguiente -->
+          <div class="tab-panel" id="panel-next" role="tabpanel">
+            <div class="classes-grid" id="classes-grid-next">
+              <!-- Renderizado desde JS -->
+            </div>
+          </div>
+
+        </div>
       </div>
     </section>
 

@@ -71,21 +71,59 @@ function getCurrentMonthYear() {
   return getMonthYear(null);
 }
 
-// ------- Renderizar botones de clase -------
-function renderClassButtons() {
-  const grid = document.getElementById('classes-grid');
+// ------- Helpers de fecha (mes siguiente) -------
+function getNextMonthYear() {
+  const now = new Date();
+  const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const y = nextMonth.getFullYear();
+  const m = String(nextMonth.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+// Pestaña activa: 'current' o 'next'
+let activeTab = 'current';
+
+// ------- Renderizar botones en un grid específico -------
+function renderClassButtonsForGrid(gridId, monthTag) {
+  const grid = document.getElementById(gridId);
   grid.innerHTML = '';
   for (let i = 1; i <= 12; i++) {
     const btn = document.createElement('button');
     btn.className = 'class-btn';
-    btn.id = `class-btn-${i}`;
+    btn.id = `class-btn-${monthTag}-${i}`;
     btn.innerHTML = `
       <span class="class-num">${i}</span>
       <span class="class-label">Clase ${i}</span>
     `;
-    btn.addEventListener('click', () => openModal(i));
+    btn.addEventListener('click', () => openModal(i, monthTag));
     grid.appendChild(btn);
   }
+}
+
+function renderClassButtons() {
+  renderClassButtonsForGrid('classes-grid-current', 'current');
+  renderClassButtonsForGrid('classes-grid-next', 'next');
+
+  // Actualizar labels de tabs con nombres de mes
+  document.getElementById('tab-label-current').textContent = formatMonthLabel(getCurrentMonthYear());
+  document.getElementById('tab-label-next').textContent = formatMonthLabel(getNextMonthYear());
+}
+
+// ------- Cambiar pestaña -------
+function switchTab(tab) {
+  activeTab = tab;
+  const slider = document.getElementById('tabs-slider');
+
+  document.getElementById('tab-current').classList.toggle('active', tab === 'current');
+  document.getElementById('tab-next').classList.toggle('active', tab === 'next');
+  document.getElementById('tab-current').setAttribute('aria-selected', tab === 'current');
+  document.getElementById('tab-next').setAttribute('aria-selected', tab === 'next');
+
+  slider.style.transform = tab === 'next' ? 'translateX(-50%)' : 'translateX(0)';
+
+  // Actualizar stats y cabecera para el mes de la pestaña activa
+  const monthYear = tab === 'current' ? getCurrentMonthYear() : getNextMonthYear();
+  updateStatsForMonth(monthYear);
 }
 
 // ------- Modal -------
@@ -126,16 +164,24 @@ function setupModal() {
   });
 }
 
-function openModal(classNum) {
+function openModal(classNum, monthTag = 'current') {
   selectedClass = classNum;
   selectedStatus = null;
+
+  // Fecha por defecto: hoy si es mes actual, primer día del mes siguiente si es "next"
+  let defaultDate = getTodayISO();
+  if (monthTag === 'next') {
+    const now = new Date();
+    const nextFirst = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    defaultDate = nextFirst.toISOString().split('T')[0];
+  }
 
   document.getElementById('modal-class-title').textContent = `Clase ${classNum}`;
   document.getElementById('done-btn').classList.remove('selected');
   document.getElementById('cancelled-btn').classList.remove('selected');
   document.getElementById('reason-field').classList.remove('visible');
   document.getElementById('reason-text').value = '';
-  document.getElementById('session-date').value = getTodayISO();
+  document.getElementById('session-date').value = defaultDate;
   document.getElementById('save-btn').disabled = true;
 
   document.getElementById('modal-overlay').classList.add('active');
@@ -192,19 +238,24 @@ async function saveSession() {
   }
 }
 
-// ------- Mes actual -------
+// ------- Carga de mes (ambas pestañas) -------
 async function loadCurrentMonth() {
-  const monthYear = getCurrentMonthYear();
-  const label = formatMonthLabel(monthYear);
-  document.getElementById('current-month-label').textContent = label;
+  const currentMY = getCurrentMonthYear();
+  const nextMY = getNextMonthYear();
 
-  // Limpiar colores anteriores de los botones
-  for (let i = 1; i <= 12; i++) {
-    const btn = document.getElementById(`class-btn-${i}`);
-    if (btn) {
-      btn.classList.remove('status-done', 'status-cancelled');
+  // Mostrar nombre del mes activo en el encabezado de stats
+  const activeMY = activeTab === 'current' ? currentMY : nextMY;
+  document.getElementById('current-month-label').textContent = formatMonthLabel(activeMY);
+  document.getElementById('stats-month-label').textContent =
+    activeTab === 'current' ? 'Mes actual' : 'Mes siguiente';
+
+  // Limpiar colores de ambas grillas
+  ['current', 'next'].forEach(tag => {
+    for (let i = 1; i <= 12; i++) {
+      const btn = document.getElementById(`class-btn-${tag}-${i}`);
+      if (btn) btn.classList.remove('status-done', 'status-cancelled');
     }
-  }
+  });
 
   if (!db) {
     updateMonthStats(0, 0, 0);
@@ -212,40 +263,61 @@ async function loadCurrentMonth() {
   }
 
   try {
-    // 1. Obtener estadísticas del mes actual
-    const { data: monthData, error: monthError } = await db
-      .from('class_sessions')
-      .select('status')
-      .eq('month_year', monthYear);
-
-    if (monthError) throw monthError;
-
-    const total = monthData.length;
-    const done = monthData.filter(s => s.status === 'hecha').length;
-    const cancelled = monthData.filter(s => s.status === 'cancelada').length;
-    updateMonthStats(total, done, cancelled);
-
-    // 2. Obtener el último estado de cada clase a lo largo del tiempo (todos los meses)
+    // Traer TODAS las sesiones ordenadas por fecha (para colorear botones por cada mes)
     const { data: allData, error: allError } = await db
       .from('class_sessions')
-      .select('class_number, status, session_date')
+      .select('class_number, status, session_date, month_year')
       .order('session_date', { ascending: true });
 
     if (allError) throw allError;
 
-    // Pintar los botones según su último estado registrado en la historia
+    // Colorear botones: cada pestaña solo recibe sesiones de su propio mes
     allData.forEach(session => {
-      const btn = document.getElementById(`class-btn-${session.class_number}`);
-      if (btn) {
-        btn.classList.remove('status-done', 'status-cancelled');
-        if (session.status === 'hecha') {
-          btn.classList.add('status-done');
-        } else if (session.status === 'cancelada') {
-          btn.classList.add('status-cancelled');
+      let tag = null;
+      if (session.month_year === currentMY) tag = 'current';
+      else if (session.month_year === nextMY) tag = 'next';
+
+      if (tag) {
+        const btn = document.getElementById(`class-btn-${tag}-${session.class_number}`);
+        if (btn) {
+          btn.classList.remove('status-done', 'status-cancelled');
+          btn.classList.add(session.status === 'hecha' ? 'status-done' : 'status-cancelled');
         }
       }
     });
 
+    // Calcular stats SOLO del mes de la pestaña activa
+    const activeData = allData.filter(s => s.month_year === activeMY);
+    const total = activeData.length;
+    const done = activeData.filter(s => s.status === 'hecha').length;
+    const cancelled = activeData.filter(s => s.status === 'cancelada').length;
+    updateMonthStats(total, done, cancelled);
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+// Función auxiliar para refrescar stats desde switchTab (sin recargar botones)
+async function updateStatsForMonth(monthYear) {
+  document.getElementById('current-month-label').textContent = formatMonthLabel(monthYear);
+  document.getElementById('stats-month-label').textContent =
+    monthYear === getCurrentMonthYear() ? 'Mes actual' : 'Mes siguiente';
+
+  if (!db) { updateMonthStats(0, 0, 0); return; }
+
+  try {
+    const { data, error } = await db
+      .from('class_sessions')
+      .select('status')
+      .eq('month_year', monthYear);
+
+    if (error) throw error;
+
+    const total = data.length;
+    const done = data.filter(s => s.status === 'hecha').length;
+    const cancelled = data.filter(s => s.status === 'cancelada').length;
+    updateMonthStats(total, done, cancelled);
   } catch (err) {
     console.error(err);
   }
@@ -256,6 +328,7 @@ function updateMonthStats(total, done, cancelled) {
   animateNumber('stat-done', done);
   animateNumber('stat-cancelled', cancelled);
 }
+
 
 function animateNumber(id, target) {
   const el = document.getElementById(id);
