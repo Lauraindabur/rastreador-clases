@@ -18,3 +18,10 @@
   .todo-delete-btn { min-width: 44px; min-height: 44px; }
   .modal { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
 }
+
+.icono {
+  width: 1.15em; height: 1.15em; vertical-align: -0.2em;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.done-btn .icono { color: var(--accent-dark); }
+.cancelled-btn .icono { color: var(--warning); }

@@ -9,13 +9,14 @@
   <link rel="stylesheet" href="{% static 'clases/movil.css' %}">
 </head>
 <body>
+  {% include "clases/iconos.html" %}
   <header class="app-header">
-    <h1>📚 Rastreador de Clases</h1>
+    <h1><svg class="icono" aria-hidden="true"><use href="#i-libro"/></svg> Rastreador de Clases</h1>
     <p>Registra tus clases y lleva tu historial mensual</p>
   </header>
   <main class="container">
     <section class="card">
-      <div class="card-title"><div class="icon icon-green">🔒</div> Entrar</div>
+      <div class="card-title"><div class="icon icon-green"><svg class="icono" aria-hidden="true"><use href="#i-candado"/></svg></div> Entrar</div>
       <form class="login-form" method="post">
         {% csrf_token %}
         <label for="password">Contraseña</label>

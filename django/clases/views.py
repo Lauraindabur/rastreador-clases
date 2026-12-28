@@ -61,8 +61,7 @@ def registrar_clase(request):
         messages.error(request, "Error al guardar. Verifica tu conexión.")
         # Se reabre la ventana con lo escrito para no perderlo.
         return _pagina(request, pestaña, {"clase": fila})
-    icono = "✅" if fila["status"] == "hecha" else "❌"
-    messages.success(request, f"{icono} Clase {fila['class_number']} registrada como {fila['status']}")
+    messages.success(request, f"Clase {fila['class_number']} registrada como {fila['status']}")
     return _volver(pestaña)
 
 
@@ -70,15 +69,15 @@ def registrar_clase(request):
 def agregar_observacion(request):
     texto = request.POST.get("content", "").strip()
     if not texto or len(texto) > 300:
-        messages.error(request, "La observación debe tener entre 1 y 300 caracteres.")
+        messages.error(request, "El pendiente debe tener entre 1 y 300 caracteres.")
         return _volver()
     try:
         supabase.insertar("observations", {"content": texto, "is_completed": False})
     except supabase.ErrorBaseDatos:
         log.exception("No se pudo guardar la observación")
-        messages.error(request, "Error al añadir observación.")
+        messages.error(request, "Error al añadir el pendiente.")
         return _pagina(request, reintento={"observacion": texto})
-    messages.success(request, "✅ Observación añadida")
+    messages.success(request, "Pendiente añadido")
     return _volver()
 
 
@@ -100,5 +99,5 @@ def eliminar_observacion(request, id):
         log.exception("No se pudo eliminar la observación")
         messages.error(request, "Error al eliminar.")
     else:
-        messages.success(request, "🗑️ Observación eliminada")
+        messages.success(request, "Pendiente eliminado")
     return _volver()

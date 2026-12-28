@@ -12,15 +12,16 @@
   <link rel="stylesheet" href="{% static 'clases/movil.css' %}">
 </head>
 <body>
+  {% include "clases/iconos.html" %}
   <header class="app-header">
-    <h1>📚 Rastreador de Clases</h1>
+    <h1><svg class="icono" aria-hidden="true"><use href="#i-libro"/></svg> Rastreador de Clases</h1>
     <p>Registra tus clases y lleva tu historial mensual</p>
   </header>
 
   <main class="container">
     <section class="card" aria-label="Resumen del mes actual">
       <div class="card-title">
-        <div class="icon icon-blue">📊</div>
+        <div class="icon icon-blue"><svg class="icono" aria-hidden="true"><use href="#i-grafica"/></svg></div>
         <span id="stats-month-label">{{ seleccionada.etiqueta }}</span>
       </div>
       <div class="month-stats">
@@ -30,11 +31,11 @@
         </div>
         <div class="stat-box stat-done">
           <div class="stat-number" id="stat-done">{{ seleccionada.hechas }}</div>
-          <div class="stat-label">Hechas ✅</div>
+          <div class="stat-label">Hechas <svg class="icono" aria-hidden="true"><use href="#i-si"/></svg></div>
         </div>
         <div class="stat-box stat-cancelled">
           <div class="stat-number" id="stat-cancelled">{{ seleccionada.canceladas }}</div>
-          <div class="stat-label">Canceladas ❌</div>
+          <div class="stat-label">Canceladas <svg class="icono" aria-hidden="true"><use href="#i-no"/></svg></div>
         </div>
       </div>
       <p class="current-month-label" id="current-month-label">{{ seleccionada.nombre }}</p>
@@ -42,7 +43,7 @@
 
     <section class="card" aria-label="Registrar clase">
       <div class="card-title">
-        <div class="icon icon-blue">🎯</div>
+        <div class="icon icon-blue"><svg class="icono" aria-hidden="true"><use href="#i-diana"/></svg></div>
         Registrar clase
       </div>
       <div class="month-tabs" role="tablist">
@@ -77,13 +78,13 @@
 
     <section class="card" aria-label="Historial por meses">
       <div class="card-title">
-        <div class="icon icon-green">📅</div>
+        <div class="icon icon-green"><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg></div>
         Historial por mes
       </div>
       <div id="history-container">
         {% if error_historial %}
         <div class="empty-state">
-          <div class="empty-icon">⚠️</div>
+          <div class="empty-icon"><svg class="icono" aria-hidden="true"><use href="#i-alerta"/></svg></div>
           <p>Error al cargar el historial.<br>Verifica tu conexión y que el proyecto de Supabase esté activo.</p>
         </div>
         {% else %}
@@ -91,10 +92,10 @@
         <div class="month-accordion{% if forloop.first %} open{% endif %}">
           <div class="month-header" role="button" tabindex="0">
             <div class="month-header-left">
-              <span class="month-name">{% if mes.es_actual %}📌 {% endif %}{{ mes.nombre }}</span>
+              <span class="month-name">{% if mes.es_actual %}<svg class="icono" aria-hidden="true"><use href="#i-marcador"/></svg> {% endif %}{{ mes.nombre }}</span>
               <div class="month-badges">
-                <span class="badge badge-done">✅ {{ mes.hechas }} hecha{{ mes.hechas|pluralize }}</span>
-                {% if mes.canceladas %}<span class="badge badge-cancelled">❌ {{ mes.canceladas }} cancelada{{ mes.canceladas|pluralize }}</span>{% endif %}
+                <span class="badge badge-done"><svg class="icono" aria-hidden="true"><use href="#i-si"/></svg> {{ mes.hechas }} hecha{{ mes.hechas|pluralize }}</span>
+                {% if mes.canceladas %}<span class="badge badge-cancelled"><svg class="icono" aria-hidden="true"><use href="#i-no"/></svg> {{ mes.canceladas }} cancelada{{ mes.canceladas|pluralize }}</span>{% endif %}
               </div>
             </div>
             <span class="month-chevron">▼</span>
@@ -106,7 +107,7 @@
               <div class="session-info">
                 <div class="session-title">Clase {{ s.class_number }}</div>
                 <div class="session-date">{{ s.fecha }}</div>
-                {% if s.reason %}<div class="session-reason">💬 {{ s.reason }}</div>{% endif %}
+                {% if s.reason %}<div class="session-reason"><svg class="icono" aria-hidden="true"><use href="#i-comentario"/></svg> {{ s.reason }}</div>{% endif %}
               </div>
               <span class="session-status-label {% if s.status == 'hecha' %}label-done{% else %}label-cancelled{% endif %}">
                 {% if s.status == 'hecha' %}Hecha{% else %}Cancelada{% endif %}
@@ -117,7 +118,7 @@
         </div>
         {% empty %}
         <div class="empty-state">
-          <div class="empty-icon">📅</div>
+          <div class="empty-icon"><svg class="icono" aria-hidden="true"><use href="#i-calendario"/></svg></div>
           <p>Aún no hay clases registradas.<br>¡Empieza seleccionando tu primera clase!</p>
         </div>
         {% endfor %}
@@ -125,21 +126,21 @@
       </div>
     </section>
 
-    <section class="card" aria-label="Observaciones y notas">
+    <section class="card" aria-label="Pendientes por hacer">
       <div class="card-title">
-        <div class="icon icon-green">📝</div>
-        Observaciones / Pendientes
+        <div class="icon icon-green"><svg class="icono" aria-hidden="true"><use href="#i-lista"/></svg></div>
+        Pendientes por hacer
       </div>
       <div class="todo-container">
         <form class="todo-form" method="post" action="{% url 'agregar_observacion' %}">
           {% csrf_token %}
-          <input type="text" name="content" id="todo-input" placeholder="Añadir una observación o tarea..."
-                 aria-label="Nueva observación" maxlength="300" required value="{{ reintento.observacion }}">
+          <input type="text" name="content" id="todo-input" placeholder="Añadir un pendiente..."
+                 aria-label="Nuevo pendiente" maxlength="300" required value="{{ reintento.observacion }}">
           <button class="btn btn-primary">Añadir</button>
         </form>
         <ul class="todo-list">
           {% if error_observaciones %}
-          <li class="todo-empty">Error al cargar observaciones.</li>
+          <li class="todo-empty">Error al cargar los pendientes.</li>
           {% else %}
           {% for o in observaciones %}
           <li class="todo-item">
@@ -149,13 +150,13 @@
                      aria-label="Marcar como completado">
               <span class="todo-text">{{ o.content }}</span>
             </form>
-            <form method="post" action="{% url 'eliminar_observacion' o.id %}" data-confirmar="¿Seguro que quieres eliminar esta observación?">
+            <form method="post" action="{% url 'eliminar_observacion' o.id %}" data-confirmar="¿Seguro que quieres eliminar este pendiente?">
               {% csrf_token %}
-              <button class="todo-delete-btn" aria-label="Eliminar observación">🗑️</button>
+              <button class="todo-delete-btn" aria-label="Eliminar pendiente"><svg class="icono" aria-hidden="true"><use href="#i-basura"/></svg></button>
             </form>
           </li>
           {% empty %}
-          <li class="todo-empty">No hay observaciones registradas.</li>
+          <li class="todo-empty">No hay pendientes.</li>
           {% endfor %}
           {% endif %}
         </ul>
@@ -173,10 +174,10 @@
       <p class="modal-subtitle">¿Cómo fue esta sesión?</p>
       <div class="modal-options">
         <button type="button" class="option-btn done-btn" data-estado="hecha" aria-label="Marcar como hecha">
-          <span class="option-icon">✅</span><span class="option-text">Hecha</span>
+          <span class="option-icon"><svg class="icono" aria-hidden="true"><use href="#i-si"/></svg></span><span class="option-text">Hecha</span>
         </button>
         <button type="button" class="option-btn cancelled-btn" data-estado="cancelada" aria-label="Marcar como cancelada">
-          <span class="option-icon">❌</span><span class="option-text">Cancelada</span>
+          <span class="option-icon"><svg class="icono" aria-hidden="true"><use href="#i-no"/></svg></span><span class="option-text">Cancelada</span>
         </button>
       </div>
       <div class="reason-field" id="reason-field">
