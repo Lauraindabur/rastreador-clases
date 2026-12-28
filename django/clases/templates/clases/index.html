@@ -1,0 +1,198 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rastreador de Clases</title>
+  <meta name="description" content="Registra y lleva el historial de tus clases por mes. Marca cada clase como hecha o cancelada con su razón.">
+  <link rel="stylesheet" href="{% static 'clases/styles.css' %}">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Rastreador de Clases</h1>
+    <p>Registra tus clases y lleva tu historial mensual</p>
+  </header>
+
+  <main class="container">
+    <section class="card" aria-label="Resumen del mes actual">
+      <div class="card-title">
+        <div class="icon icon-blue">📊</div>
+        <span id="stats-month-label">{{ seleccionada.etiqueta }}</span>
+      </div>
+      <div class="month-stats">
+        <div class="stat-box stat-total">
+          <div class="stat-number" id="stat-total">{{ seleccionada.total }}</div>
+          <div class="stat-label">Total</div>
+        </div>
+        <div class="stat-box stat-done">
+          <div class="stat-number" id="stat-done">{{ seleccionada.hechas }}</div>
+          <div class="stat-label">Hechas ✅</div>
+        </div>
+        <div class="stat-box stat-cancelled">
+          <div class="stat-number" id="stat-cancelled">{{ seleccionada.canceladas }}</div>
+          <div class="stat-label">Canceladas ❌</div>
+        </div>
+      </div>
+      <p class="current-month-label" id="current-month-label">{{ seleccionada.nombre }}</p>
+    </section>
+
+    <section class="card" aria-label="Registrar clase">
+      <div class="card-title">
+        <div class="icon icon-blue">🎯</div>
+        Registrar clase
+      </div>
+      <div class="month-tabs" role="tablist">
+        {% for p in pestañas %}
+        <button type="button" class="month-tab{% if p.id == activa %} active{% endif %}" id="tab-{{ p.id }}" role="tab"
+                aria-selected="{% if p.id == activa %}true{% else %}false{% endif %}" data-tab="{{ p.id }}"
+                data-etiqueta="{{ p.etiqueta }}" data-nombre="{{ p.nombre }}" data-total="{{ p.total }}"
+                data-hechas="{{ p.hechas }}" data-canceladas="{{ p.canceladas }}">
+          <span class="tab-dot dot-{{ p.id }}"></span>
+          <span>{{ p.nombre }}</span>
+        </button>
+        {% endfor %}
+      </div>
+      <div class="tabs-slider-wrapper">
+        <div class="tabs-slider" id="tabs-slider"{% if activa == "next" %} style="transform: translateX(-50%)"{% endif %}>
+          {% for p in pestañas %}
+          <div class="tab-panel" role="tabpanel">
+            <div class="classes-grid">
+              {% for c in p.clases %}
+              <button type="button" class="class-btn{% if c.estado == 'hecha' %} status-done{% elif c.estado %} status-cancelled{% endif %}"
+                      data-clase="{{ c.numero }}" data-tab="{{ p.id }}" data-fecha="{{ p.fecha_inicial }}">
+                <span class="class-num">{{ c.numero }}</span>
+                <span class="class-label">Clase {{ c.numero }}</span>
+              </button>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Historial por meses">
+      <div class="card-title">
+        <div class="icon icon-green">📅</div>
+        Historial por mes
+      </div>
+      <div id="history-container">
+        {% if error_historial %}
+        <div class="empty-state">
+          <div class="empty-icon">⚠️</div>
+          <p>Error al cargar el historial.<br>Verifica tu conexión y que el proyecto de Supabase esté activo.</p>
+        </div>
+        {% else %}
+        {% for mes in historial %}
+        <div class="month-accordion{% if forloop.first %} open{% endif %}">
+          <div class="month-header" role="button" tabindex="0">
+            <div class="month-header-left">
+              <span class="month-name">{% if mes.es_actual %}📌 {% endif %}{{ mes.nombre }}</span>
+              <div class="month-badges">
+                <span class="badge badge-done">✅ {{ mes.hechas }} hecha{{ mes.hechas|pluralize }}</span>
+                {% if mes.canceladas %}<span class="badge badge-cancelled">❌ {{ mes.canceladas }} cancelada{{ mes.canceladas|pluralize }}</span>{% endif %}
+              </div>
+            </div>
+            <span class="month-chevron">▼</span>
+          </div>
+          <div class="month-body">
+            {% for s in mes.sesiones %}
+            <div class="session-item">
+              <div class="session-status-dot {% if s.status == 'hecha' %}dot-done{% else %}dot-cancelled{% endif %}"></div>
+              <div class="session-info">
+                <div class="session-title">Clase {{ s.class_number }}</div>
+                <div class="session-date">{{ s.fecha }}</div>
+                {% if s.reason %}<div class="session-reason">💬 {{ s.reason }}</div>{% endif %}
+              </div>
+              <span class="session-status-label {% if s.status == 'hecha' %}label-done{% else %}label-cancelled{% endif %}">
+                {% if s.status == 'hecha' %}Hecha{% else %}Cancelada{% endif %}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <p>Aún no hay clases registradas.<br>¡Empieza seleccionando tu primera clase!</p>
+        </div>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card" aria-label="Observaciones y notas">
+      <div class="card-title">
+        <div class="icon icon-green">📝</div>
+        Observaciones / Pendientes
+      </div>
+      <div class="todo-container">
+        <form class="todo-form" method="post" action="{% url 'agregar_observacion' %}">
+          {% csrf_token %}
+          <input type="text" name="content" id="todo-input" placeholder="Añadir una observación o tarea..."
+                 aria-label="Nueva observación" maxlength="300" required value="{{ reintento.observacion }}">
+          <button class="btn btn-primary">Añadir</button>
+        </form>
+        <ul class="todo-list">
+          {% if error_observaciones %}
+          <li class="todo-empty">Error al cargar observaciones.</li>
+          {% else %}
+          {% for o in observaciones %}
+          <li class="todo-item">
+            <form class="todo-item-left" method="post" action="{% url 'cambiar_observacion' o.id %}">
+              {% csrf_token %}
+              <input type="checkbox" class="todo-checkbox" name="completada"{% if o.is_completed %} checked{% endif %}
+                     aria-label="Marcar como completado">
+              <span class="todo-text">{{ o.content }}</span>
+            </form>
+            <form method="post" action="{% url 'eliminar_observacion' o.id %}" data-confirmar="¿Seguro que quieres eliminar esta observación?">
+              {% csrf_token %}
+              <button class="todo-delete-btn" aria-label="Eliminar observación">🗑️</button>
+            </form>
+          </li>
+          {% empty %}
+          <li class="todo-empty">No hay observaciones registradas.</li>
+          {% endfor %}
+          {% endif %}
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-class-title">
+    <form class="modal" id="modal-form" method="post" action="{% url 'registrar_clase' %}">
+      {% csrf_token %}
+      <input type="hidden" name="class_number">
+      <input type="hidden" name="status">
+      <input type="hidden" name="tab">
+      <h2 class="modal-title" id="modal-class-title">Clase</h2>
+      <p class="modal-subtitle">¿Cómo fue esta sesión?</p>
+      <div class="modal-options">
+        <button type="button" class="option-btn done-btn" data-estado="hecha" aria-label="Marcar como hecha">
+          <span class="option-icon">✅</span><span class="option-text">Hecha</span>
+        </button>
+        <button type="button" class="option-btn cancelled-btn" data-estado="cancelada" aria-label="Marcar como cancelada">
+          <span class="option-icon">❌</span><span class="option-text">Cancelada</span>
+        </button>
+      </div>
+      <div class="reason-field" id="reason-field">
+        <label for="reason-text">Razón de cancelación</label>
+        <textarea id="reason-text" name="reason" placeholder="Escribe aquí la razón (opcional)..." maxlength="300"></textarea>
+      </div>
+      <div class="date-field">
+        <label for="session-date">Fecha de la clase</label>
+        <input type="date" id="session-date" name="session_date" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="close-btn">Cancelar</button>
+        <button class="btn btn-primary" id="save-btn" disabled>Guardar</button>
+      </div>
+    </form>
+  </div>
+
+  {% for m in messages %}<div class="toast{% if m.level_tag == 'error' %} error{% endif %}" id="toast" role="status" aria-live="polite">{{ m }}</div>{% endfor %}
+
+  {{ reintento|json_script:"reintento" }}
+  <script src="{% static 'clases/app.js' %}"></script>
+</body>
+</html>
