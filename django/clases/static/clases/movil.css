@@ -1,0 +1,20 @@
+/* Añadidos sobre el diseño original para la contraseña y el uso en celular. */
+.login-form { display: flex; flex-direction: column; gap: 12px; }
+.login-form label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.login-form input {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font: inherit;
+  background: var(--surface-2);
+}
+.login-error { color: var(--warning); font-size: 0.85rem; }
+
+@media (max-width: 480px) {
+  /* Con menos de 16px el iPhone hace zoom al tocar un campo. */
+  .todo-form input, .reason-field textarea, .date-field input[type="date"], .login-form input { font-size: 16px; }
+  .todo-form input { min-width: 0; }
+  .todo-form .btn { flex: 0 0 auto; }
+  .todo-delete-btn { min-width: 44px; min-height: 44px; }
+  .modal { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+}

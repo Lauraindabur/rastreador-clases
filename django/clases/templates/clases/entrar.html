@@ -1,0 +1,29 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#a4d49c">
+  <title>Rastreador de Clases</title>
+  <link rel="stylesheet" href="{% static 'clases/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'clases/movil.css' %}">
+</head>
+<body>
+  <header class="app-header">
+    <h1>📚 Rastreador de Clases</h1>
+    <p>Registra tus clases y lleva tu historial mensual</p>
+  </header>
+  <main class="container">
+    <section class="card">
+      <div class="card-title"><div class="icon icon-green">🔒</div> Entrar</div>
+      <form class="login-form" method="post">
+        {% csrf_token %}
+        <label for="password">Contraseña</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+        {% if error %}<p class="login-error" role="alert">{{ error }}</p>{% endif %}
+        <button class="btn btn-primary">Entrar</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,9 +1,9 @@
 from datetime import date
 from unittest.mock import patch
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
-from . import servicios, supabase
+from . import acceso, servicios, supabase
 
 HOY = date(2026, 12, 28)
 
@@ -79,3 +79,31 @@ class LecturaTests(SimpleTestCase):
 
     def test_diciembre_pasa_a_enero(self):
         self.assertEqual(servicios.primer_dia_mes_siguiente(HOY), date(2027, 1, 1))
+
+
+@override_settings(CONTRASENA="clave-ñ-123")
+class AccesoTests(SimpleTestCase):
+    def setUp(self):
+        acceso.fallos.clear()
+
+    def test_sin_contrasena_no_se_ve_ni_se_cambia_nada(self):
+        with patch.object(supabase, "leer_todo") as leer, patch.object(supabase, "insertar") as insertar:
+            self.assertRedirects(self.client.get("/"), "/entrar/", fetch_redirect_response=False)
+            self.client.post("/clases/", {"class_number": "1", "status": "hecha",
+                                          "session_date": "2026-12-01"})
+        leer.assert_not_called()
+        insertar.assert_not_called()
+
+    def test_entra_con_la_correcta_y_cambiarla_cierra_la_sesion(self):
+        self.assertContains(self.client.post("/entrar/", {"password": "mala"}), "incorrecta")
+        self.client.post("/entrar/", {"password": "clave-ñ-123"})
+        with patch.object(supabase, "leer_todo", return_value=[]):
+            self.assertEqual(self.client.get("/").status_code, 200)
+        with self.settings(CONTRASENA="otra"):
+            self.assertEqual(self.client.get("/").status_code, 302)
+
+    def test_bloquea_tras_muchos_fallos(self):
+        for _ in range(acceso.MAX_FALLOS):
+            self.client.post("/entrar/", {"password": "mala"})
+        r = self.client.post("/entrar/", {"password": "clave-ñ-123"})
+        self.assertContains(r, "Demasiados intentos")

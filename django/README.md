@@ -15,3 +15,12 @@ Django no crea ni modifica tablas. El plan gratis pausa el proyecto si pasa una 
 
 ## Probar
 `.venv\Scripts\python manage.py test` (usa datos simulados)
+
+## Publicar en Render (para usarla en el celular)
+Web Service conectado a este repositorio:
+- Root Directory: `django`
+- Build Command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start Command: `gunicorn config.wsgi`
+- Variables: `APP_PASSWORD` (tu contraseña) y `DJANGO_SECRET_KEY` (texto largo al azar)
+
+En el plan gratis la app se duerme si no se usa y tarda un poco en despertar.
